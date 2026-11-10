@@ -934,6 +934,13 @@ class Config:
     futu_opend_host: Optional[str] = None
     futu_opend_port: int = 11111
     futu_hk_realtime_source_priority: str = "futu,longbridge,akshare,yfinance"
+    # 迅投 QMT（A 股日线；WebUI 数据源页可配）
+    qmt_enabled: bool = False
+    qmt_mode: str = ""
+    qmt_base_url: Optional[str] = None
+    qmt_token: Optional[str] = None
+    qmt_priority: int = 0
+    qmt_sector: str = "沪深A股"
     mx_apikey: Optional[str] = None
     mx_priority: int = 6
     finnhub_api_key: Optional[str] = None
@@ -1860,6 +1867,12 @@ class Config:
             futu_opend_host=os.getenv('FUTU_OPEND_HOST') or None,
             futu_opend_port=parse_env_int(os.getenv('FUTU_OPEND_PORT'), 11111, field_name='FUTU_OPEND_PORT', minimum=1, maximum=65535),
             futu_hk_realtime_source_priority=os.getenv('FUTU_HK_REALTIME_SOURCE_PRIORITY', 'futu,longbridge,akshare,yfinance'),
+            qmt_enabled=parse_env_bool(os.getenv('QMT_ENABLED'), default=False),
+            qmt_mode=(os.getenv('QMT_MODE') or os.getenv('WUCAI_QMT') or '').strip(),
+            qmt_base_url=(os.getenv('QMT_BASE_URL') or '').strip() or None,
+            qmt_token=(os.getenv('QMT_TOKEN') or '').strip() or None,
+            qmt_priority=parse_env_int(os.getenv('QMT_PRIORITY'), 0, field_name='QMT_PRIORITY', minimum=0, maximum=99),
+            qmt_sector=(os.getenv('QMT_SECTOR') or '沪深A股').strip() or '沪深A股',
             mx_apikey=os.getenv('MX_APIKEY') or None,
             mx_priority=parse_env_int(os.getenv('MX_PRIORITY'), 6, field_name='MX_PRIORITY', minimum=0),
             finnhub_api_key=os.getenv('FINNHUB_API_KEY') or None,

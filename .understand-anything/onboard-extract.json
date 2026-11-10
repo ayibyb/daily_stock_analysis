@@ -1,0 +1,1710 @@
+{
+  "project": {
+    "name": "daily_stock_analysis",
+    "languages": [
+      "cff",
+      "config",
+      "css",
+      "dockerfile",
+      "html",
+      "j2",
+      "javascript",
+      "json",
+      "markdown",
+      "nsh",
+      "python",
+      "shell",
+      "toml",
+      "txt",
+      "typescript",
+      "unknown",
+      "yaml"
+    ],
+    "frameworks": [
+      "Docker",
+      "Docker Compose",
+      "FastAPI",
+      "GitHub Actions",
+      "React",
+      "SQLAlchemy",
+      "Tailwind CSS",
+      "Vite",
+      "Vitest",
+      "Zustand",
+      "uvicorn"
+    ],
+    "description": "基于 AI 大模型的多市场自选股智能分析系统，支持每日自动分析并通过企业微信、飞书、Telegram 等渠道推送决策仪表盘。 Note: this project has over 100 source files; consider scoping analysis to a subdirectory for faster results.",
+    "analyzedAt": "2026-10-11T01:19:51Z",
+    "gitCommitHash": "ce364e457aab288863a5707e7b3df79786ad07f2"
+  },
+  "layers": [
+    {
+      "id": "layer:api",
+      "name": "API 层",
+      "description": "FastAPI 路由、中间件与请求校验，对外暴露股票分析与系统管理的 HTTP REST 接口。",
+      "count": 43,
+      "keyFiles": [
+        {
+          "id": "file:main.py",
+          "name": "main.py",
+          "filePath": "main.py",
+          "summary": "后端应用主入口，组装 FastAPI 应用、路由与启动逻辑。",
+          "complexity": "complex",
+          "tags": [
+            "entry-point",
+            "api-handler",
+            "bootstrap"
+          ]
+        },
+        {
+          "id": "file:api/app.py",
+          "name": "app.py",
+          "filePath": "api/app.py",
+          "summary": "FastAPI 应用工厂：注册中间件、路由、前端静态资源与生命周期钩子。",
+          "complexity": "complex",
+          "tags": [
+            "entry-point",
+            "api",
+            "fastapi"
+          ]
+        },
+        {
+          "id": "file:api/v1/endpoints/analysis.py",
+          "name": "analysis.py",
+          "filePath": "api/v1/endpoints/analysis.py",
+          "summary": "分析相关 REST 端点，处理分析任务创建、查询与流式结果。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "analysis",
+            "endpoint"
+          ]
+        },
+        {
+          "id": "file:api/v1/endpoints/history.py",
+          "name": "history.py",
+          "filePath": "api/v1/endpoints/history.py",
+          "summary": "历史报告与记录查询的 REST 端点。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "history",
+            "endpoint"
+          ]
+        },
+        {
+          "id": "file:api/v1/endpoints/portfolio.py",
+          "name": "portfolio.py",
+          "filePath": "api/v1/endpoints/portfolio.py",
+          "summary": "投资组合 CRUD 与风险查询的 REST 端点。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "portfolio",
+            "endpoint"
+          ]
+        },
+        {
+          "id": "file:api/v1/endpoints/agent.py",
+          "name": "agent.py",
+          "filePath": "api/v1/endpoints/agent.py",
+          "summary": "Agent 聊天与模型相关 HTTP 端点。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "agent",
+            "endpoint"
+          ]
+        },
+        {
+          "id": "file:api/v1/endpoints/alerts.py",
+          "name": "alerts.py",
+          "filePath": "api/v1/endpoints/alerts.py",
+          "summary": "预警规则 CRUD 与工人状态相关 HTTP 端点。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "alert",
+            "endpoint"
+          ]
+        },
+        {
+          "id": "file:api/v1/endpoints/auth.py",
+          "name": "auth.py",
+          "filePath": "api/v1/endpoints/auth.py",
+          "summary": "登录鉴权与凭证相关 HTTP 端点。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "auth",
+            "endpoint"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:service",
+      "name": "核心服务层",
+      "description": "AI Agent、LLM 适配、选股筛选、行情分析、通知路由与调度等后端业务编排逻辑。",
+      "count": 232,
+      "keyFiles": [
+        {
+          "id": "file:src/analyzer.py",
+          "name": "analyzer.py",
+          "filePath": "src/analyzer.py",
+          "summary": "核心 LLM 分析器：GeminiAnalyzer 驱动多后端生成、报告解析、决策稳定化与 AnalysisResult。",
+          "complexity": "complex",
+          "tags": [
+            "entry-point",
+            "analyzer",
+            "llm",
+            "service"
+          ]
+        },
+        {
+          "id": "file:src/core/pipeline.py",
+          "name": "pipeline.py",
+          "filePath": "src/core/pipeline.py",
+          "summary": "股票分析主流水线，串联取数、Agent、护栏、信号落库与通知投递。",
+          "complexity": "complex",
+          "tags": [
+            "pipeline",
+            "entry-point",
+            "orchestration"
+          ]
+        },
+        {
+          "id": "file:src/config.py",
+          "name": "config.py",
+          "filePath": "src/config.py",
+          "summary": "全局配置中心：环境变量解析、LLM 通道与运行时 Config 单例。",
+          "complexity": "complex",
+          "tags": [
+            "config",
+            "singleton",
+            "entry-point"
+          ]
+        },
+        {
+          "id": "file:src/services/screening/pipeline.py",
+          "name": "pipeline.py",
+          "filePath": "src/services/screening/pipeline.py",
+          "summary": "筛股主流水线，编排快照、过滤、打分、排序与后置分析阶段。",
+          "complexity": "complex",
+          "tags": [
+            "screening",
+            "pipeline",
+            "entry-point"
+          ]
+        },
+        {
+          "id": "file:src/agent/skills/deliberation.py",
+          "name": "deliberation.py",
+          "filePath": "src/agent/skills/deliberation.py",
+          "summary": "策略审议中介：规则/LLM/自评/多轮修订冲突意见并生成审议摘要。",
+          "complexity": "complex",
+          "tags": [
+            "service",
+            "api-handler"
+          ]
+        },
+        {
+          "id": "file:src/agent/agents/decision_agent.py",
+          "name": "decision_agent.py",
+          "filePath": "src/agent/agents/decision_agent.py",
+          "summary": "决策阶段 Agent，综合前序意见生成最终买卖建议，并按报告语言本地化输出。",
+          "complexity": "complex",
+          "tags": [
+            "service",
+            "api-handler"
+          ]
+        },
+        {
+          "id": "file:src/agent/codex_agent_backend.py",
+          "name": "codex_agent_backend.py",
+          "filePath": "src/agent/codex_agent_backend.py",
+          "summary": "Codex App Server 后端实现，通过传输层与工具子进程完成隔离执行的 Agent 运行。",
+          "complexity": "complex",
+          "tags": [
+            "service",
+            "api-handler"
+          ]
+        },
+        {
+          "id": "file:src/agent/executor.py",
+          "name": "executor.py",
+          "filePath": "src/agent/executor.py",
+          "summary": "单 Agent 执行器：准备聊天上下文、运行工具循环、持久化 provider trace。",
+          "complexity": "complex",
+          "tags": [
+            "service",
+            "entry-point",
+            "api-handler"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:data",
+      "name": "数据提供层",
+      "description": "多市场行情与基本面数据拉取适配器，以及仓库、本地数据访问相关模块。",
+      "count": 35,
+      "keyFiles": [
+        {
+          "id": "file:data_provider/base.py",
+          "name": "base.py",
+          "filePath": "data_provider/base.py",
+          "summary": "数据提供方基类与通用抓取/归一化核心逻辑。",
+          "complexity": "complex",
+          "tags": [
+            "data-provider",
+            "base-class",
+            "core"
+          ]
+        },
+        {
+          "id": "file:data_provider/__init__.py",
+          "name": "__init__.py",
+          "filePath": "data_provider/__init__.py",
+          "summary": "数据提供方包入口，汇总导出各行情/基本面 fetcher。",
+          "complexity": "moderate",
+          "tags": [
+            "entry-point",
+            "data-provider",
+            "barrel"
+          ]
+        },
+        {
+          "id": "file:data_provider/akshare_fetcher.py",
+          "name": "akshare_fetcher.py",
+          "filePath": "data_provider/akshare_fetcher.py",
+          "summary": "基于 AkShare 的行情与基本面数据抓取实现。",
+          "complexity": "complex",
+          "tags": [
+            "data-provider",
+            "fetcher",
+            "akshare"
+          ]
+        },
+        {
+          "id": "file:data_provider/baostock_fetcher.py",
+          "name": "baostock_fetcher.py",
+          "filePath": "data_provider/baostock_fetcher.py",
+          "summary": "BaoStock 行情数据抓取适配器。",
+          "complexity": "complex",
+          "tags": [
+            "data-provider",
+            "fetcher",
+            "baostock"
+          ]
+        },
+        {
+          "id": "file:data_provider/efinance_fetcher.py",
+          "name": "efinance_fetcher.py",
+          "filePath": "data_provider/efinance_fetcher.py",
+          "summary": "efinance 数据源抓取适配器。",
+          "complexity": "complex",
+          "tags": [
+            "data-provider",
+            "fetcher",
+            "efinance"
+          ]
+        },
+        {
+          "id": "file:data_provider/fundamental_adapter.py",
+          "name": "fundamental_adapter.py",
+          "filePath": "data_provider/fundamental_adapter.py",
+          "summary": "基本面数据适配层，统一多源基本面字段。",
+          "complexity": "complex",
+          "tags": [
+            "data-provider",
+            "fundamental",
+            "adapter"
+          ]
+        },
+        {
+          "id": "file:data_provider/futu_fetcher.py",
+          "name": "futu_fetcher.py",
+          "filePath": "data_provider/futu_fetcher.py",
+          "summary": "富途 OpenAPI 行情抓取适配器。",
+          "complexity": "complex",
+          "tags": [
+            "data-provider",
+            "fetcher",
+            "futu"
+          ]
+        },
+        {
+          "id": "file:data_provider/longbridge_fetcher.py",
+          "name": "longbridge_fetcher.py",
+          "filePath": "data_provider/longbridge_fetcher.py",
+          "summary": "长桥证券数据源抓取适配器。",
+          "complexity": "complex",
+          "tags": [
+            "data-provider",
+            "fetcher",
+            "longbridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:ui",
+      "name": "前端应用层",
+      "description": "React/Vite 决策仪表盘与桌面壳，包含页面、组件、状态、hooks 与前端 API 客户端。",
+      "count": 199,
+      "keyFiles": [
+        {
+          "id": "file:apps/dsa-desktop/main.js",
+          "name": "main.js",
+          "filePath": "apps/dsa-desktop/main.js",
+          "summary": "Electron 主进程：拉起本地后端、健康检查、窗口生命周期，以及桌面自动更新与分享图渲染。",
+          "complexity": "complex",
+          "tags": [
+            "entry-point",
+            "electron",
+            "desktop",
+            "backend-lifecycle"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/App.tsx",
+          "name": "App.tsx",
+          "filePath": "apps/dsa-web/src/App.tsx",
+          "summary": "前端应用根组件：组合 Auth/UiLanguage Provider、懒加载路由与登录重定向逻辑。",
+          "complexity": "moderate",
+          "tags": [
+            "entry-point",
+            "component",
+            "routing",
+            "auth",
+            "tested"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/decisionSignals.ts",
+          "name": "decisionSignals.ts",
+          "filePath": "apps/dsa-web/src/api/decisionSignals.ts",
+          "summary": "决策信号全量 API：列表/创建/复评/结局统计/反馈，含大量请求响应字段映射与复评阻断错误解析。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "decision-signals",
+            "serialization",
+            "tested"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/error.ts",
+          "name": "error.ts",
+          "filePath": "apps/dsa-web/src/api/error.ts",
+          "summary": "统一 API 错误解析与消息格式化工具，覆盖校验详情、本地连接失败与 Axios 错误形态。",
+          "complexity": "complex",
+          "tags": [
+            "utility",
+            "error-handling",
+            "api-handler",
+            "serialization",
+            "tested"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/portfolio.ts",
+          "name": "portfolio.ts",
+          "filePath": "apps/dsa-web/src/api/portfolio.ts",
+          "summary": "持仓组合 API：快照、外汇刷新、事件流水与仓位操作的参数构建与接口封装。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "portfolio",
+            "service"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/screening.ts",
+          "name": "screening.ts",
+          "filePath": "apps/dsa-web/src/api/screening.ts",
+          "summary": "选股筛选 API 与配置变更事件总线，含变体种子读取及 screening/system 配置联动通知。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "screening",
+            "event-handler",
+            "tested"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/systemConfig.ts",
+          "name": "systemConfig.ts",
+          "filePath": "apps/dsa-web/src/api/systemConfig.ts",
+          "summary": "系统配置 API：更新/导入/通道测试/模型发现，并定义校验失败与版本冲突错误类。",
+          "complexity": "complex",
+          "tags": [
+            "api-handler",
+            "system-config",
+            "error-handling",
+            "tested"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/hooks/useSystemConfig.ts",
+          "name": "useSystemConfig.ts",
+          "filePath": "apps/dsa-web/src/hooks/useSystemConfig.ts",
+          "summary": "系统配置加载/草稿编辑/保存钩子，含字段归一化与冲突处理。",
+          "complexity": "complex",
+          "tags": [
+            "hook",
+            "config",
+            "api-handler",
+            "tested"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:bot",
+      "name": "Bot 消息层",
+      "description": "企业微信、飞书、钉钉、Telegram 等机器人命令与多平台消息通道适配。",
+      "count": 22,
+      "keyFiles": [
+        {
+          "id": "file:bot/commands/batch.py",
+          "name": "batch.py",
+          "filePath": "bot/commands/batch.py",
+          "summary": "batch 命令：批量分析入口，解析股票列表并调度批量任务。",
+          "complexity": "moderate",
+          "tags": [
+            "bot",
+            "command",
+            "batch"
+          ]
+        },
+        {
+          "id": "file:bot/handler.py",
+          "name": "handler.py",
+          "filePath": "bot/handler.py",
+          "summary": "Bot 消息处理入口，衔接平台适配层与命令分发流程。",
+          "complexity": "moderate",
+          "tags": [
+            "bot",
+            "handler",
+            "entry-point"
+          ]
+        },
+        {
+          "id": "file:bot/platforms/__init__.py",
+          "name": "__init__.py",
+          "filePath": "bot/platforms/__init__.py",
+          "summary": "Bot 平台适配包入口，导出各 IM 平台连接器。",
+          "complexity": "moderate",
+          "tags": [
+            "barrel",
+            "bot",
+            "platform"
+          ]
+        },
+        {
+          "id": "file:bot/platforms/feishu_stream.py",
+          "name": "feishu_stream.py",
+          "filePath": "bot/platforms/feishu_stream.py",
+          "summary": "飞书长连接机器人平台适配，处理消息流与指令回调。",
+          "complexity": "complex",
+          "tags": [
+            "bot",
+            "feishu",
+            "streaming"
+          ]
+        },
+        {
+          "id": "file:bot/__init__.py",
+          "name": "__init__.py",
+          "filePath": "bot/__init__.py",
+          "summary": "Bot 包入口，导出机器人相关公共符号与版本信息。",
+          "complexity": "simple",
+          "tags": [
+            "barrel",
+            "entry-point",
+            "bot"
+          ]
+        },
+        {
+          "id": "file:bot/commands/__init__.py",
+          "name": "__init__.py",
+          "filePath": "bot/commands/__init__.py",
+          "summary": "Bot 命令包入口，汇总注册各斜杠/文本命令处理器。",
+          "complexity": "simple",
+          "tags": [
+            "barrel",
+            "bot",
+            "commands"
+          ]
+        },
+        {
+          "id": "file:bot/commands/analyze.py",
+          "name": "analyze.py",
+          "filePath": "bot/commands/analyze.py",
+          "summary": "analyze 命令：触发单票/列表分析并回传进度与结果摘要。",
+          "complexity": "complex",
+          "tags": [
+            "bot",
+            "command",
+            "analysis"
+          ]
+        },
+        {
+          "id": "file:bot/commands/ask.py",
+          "name": "ask.py",
+          "filePath": "bot/commands/ask.py",
+          "summary": "ask 命令：对接 Agent 问答，处理多轮上下文与渠道回复格式。",
+          "complexity": "complex",
+          "tags": [
+            "bot",
+            "command",
+            "agent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:strategies",
+      "name": "策略与模板层",
+      "description": "选股/技术分析策略 YAML 配置，以及 Jinja2 报告推送模板。",
+      "count": 30,
+      "keyFiles": [
+        {
+          "id": "document:strategies/README.md",
+          "name": "README.md",
+          "filePath": "strategies/README.md",
+          "summary": "交易策略目录说明文档：介绍 YAML 策略（skill）编写模板、核心理念编号与自定义策略加载方式。",
+          "complexity": "moderate",
+          "tags": [
+            "documentation",
+            "strategy",
+            "entry-point",
+            "skill"
+          ]
+        },
+        {
+          "id": "file:templates/report_markdown.j2",
+          "name": "report_markdown.j2",
+          "filePath": "templates/report_markdown.j2",
+          "summary": "完整 Markdown 分析报告模板：汇总信号、个股仪表盘细节与数据来源。",
+          "complexity": "complex",
+          "tags": [
+            "template",
+            "jinja2",
+            "report",
+            "markdown"
+          ]
+        },
+        {
+          "id": "config:src/services/screening/strategies/balanced_alpha.yaml",
+          "name": "balanced_alpha.yaml",
+          "filePath": "src/services/screening/strategies/balanced_alpha.yaml",
+          "summary": "均衡多因子选股策略配置，综合估值、资金、动量与稳定性发现通用候选。",
+          "complexity": "moderate",
+          "tags": [
+            "configuration",
+            "screening",
+            "multi-factor"
+          ]
+        },
+        {
+          "id": "config:src/services/screening/strategies/blue_chip_income.yaml",
+          "name": "blue_chip_income.yaml",
+          "filePath": "src/services/screening/strategies/blue_chip_income.yaml",
+          "summary": "蓝筹收益质量策略配置，面向高流动性大盘蓝筹的防守型收益质量筛选。",
+          "complexity": "moderate",
+          "tags": [
+            "configuration",
+            "screening",
+            "value"
+          ]
+        },
+        {
+          "id": "config:src/services/screening/strategies/capital_heat.yaml",
+          "name": "capital_heat.yaml",
+          "filePath": "src/services/screening/strategies/capital_heat.yaml",
+          "summary": "资金热度策略配置，筛选资金活跃、量价同步但未极端过热的短线候选。",
+          "complexity": "moderate",
+          "tags": [
+            "configuration",
+            "screening",
+            "momentum"
+          ]
+        },
+        {
+          "id": "config:src/services/screening/strategies/dual_low.yaml",
+          "name": "dual_low.yaml",
+          "filePath": "src/services/screening/strategies/dual_low.yaml",
+          "summary": "双低选股策略配置，以低 PE/PB 为主并叠加活跃度与形态确认。",
+          "complexity": "moderate",
+          "tags": [
+            "configuration",
+            "screening",
+            "value"
+          ]
+        },
+        {
+          "id": "config:src/services/screening/strategies/low_volatility_quality.yaml",
+          "name": "low_volatility_quality.yaml",
+          "filePath": "src/services/screening/strategies/low_volatility_quality.yaml",
+          "summary": "低波质量策略配置，优先波动低、回撤浅且估值不过热的防守质量股。",
+          "complexity": "moderate",
+          "tags": [
+            "configuration",
+            "screening",
+            "quality"
+          ]
+        },
+        {
+          "id": "config:src/services/screening/strategies/momentum_quality.yaml",
+          "name": "momentum_quality.yaml",
+          "filePath": "src/services/screening/strategies/momentum_quality.yaml",
+          "summary": "趋势质量策略配置，兼顾趋势确认与基本面质量的中线候选发现。",
+          "complexity": "moderate",
+          "tags": [
+            "configuration",
+            "screening",
+            "momentum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:test",
+      "name": "测试与评估层",
+      "description": "前端单测/E2E、Vitest/Playwright 配置，以及 Agent 轨迹评估脚本与样本。",
+      "count": 118,
+      "keyFiles": [
+        {
+          "id": "file:apps/dsa-web/src/api/__tests__/alerts.test.ts",
+          "name": "alerts.test.ts",
+          "filePath": "apps/dsa-web/src/api/__tests__/alerts.test.ts",
+          "summary": "覆盖 alertsApi 的规则/触发/通知列表与 CRUD 请求参数序列化及响应处理的单元测试。",
+          "complexity": "complex",
+          "tags": [
+            "test",
+            "api-handler",
+            "alerts"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/__tests__/decisionSignals.test.ts",
+          "name": "decisionSignals.test.ts",
+          "filePath": "apps/dsa-web/src/api/__tests__/decisionSignals.test.ts",
+          "summary": "全面测试 decisionSignalsApi 的列表、创建、复评、结局统计与反馈等 API 映射与错误处理。",
+          "complexity": "complex",
+          "tags": [
+            "test",
+            "api-handler",
+            "decision-signals"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/__tests__/screening.test.ts",
+          "name": "screening.test.ts",
+          "filePath": "apps/dsa-web/src/api/__tests__/screening.test.ts",
+          "summary": "覆盖 screeningApi 选股配置读写、变体种子与系统配置变更事件通知的单元测试。",
+          "complexity": "complex",
+          "tags": [
+            "test",
+            "api-handler",
+            "screening"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/__tests__/systemConfig.test.ts",
+          "name": "systemConfig.test.ts",
+          "filePath": "apps/dsa-web/src/api/__tests__/systemConfig.test.ts",
+          "summary": "测试 systemConfigApi 的配置更新、校验错误与冲突错误类型及 snake_case 载荷转换。",
+          "complexity": "complex",
+          "tags": [
+            "test",
+            "api-handler",
+            "system-config"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/pages/__tests__/SettingsPage.test.tsx",
+          "name": "SettingsPage.test.tsx",
+          "filePath": "apps/dsa-web/src/pages/__tests__/SettingsPage.test.tsx",
+          "summary": "SettingsPage 超大集成测试，覆盖系统配置、Agent 项与桌面更新入口场景。",
+          "complexity": "complex",
+          "tags": [
+            "test",
+            "settings",
+            "integration"
+          ]
+        },
+        {
+          "id": "file:evals/agent_trajectory/run_eval.py",
+          "name": "run_eval.py",
+          "filePath": "evals/agent_trajectory/run_eval.py",
+          "summary": "Agent 轨迹评估可执行入口：构建真实 executor、跑黄金样本并输出文本/JSON 报告。",
+          "complexity": "complex",
+          "tags": [
+            "eval",
+            "entry-point",
+            "agent",
+            "cli"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/__tests__/usage.test.ts",
+          "name": "usage.test.ts",
+          "filePath": "apps/dsa-web/src/api/__tests__/usage.test.ts",
+          "summary": "验证 usageApi Token 用量查询请求与响应 camelCase 转换的单元测试。",
+          "complexity": "moderate",
+          "tags": [
+            "test",
+            "api-handler",
+            "usage"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/__tests__/agent.test.ts",
+          "name": "agent.test.ts",
+          "filePath": "apps/dsa-web/src/api/__tests__/agent.test.ts",
+          "summary": "Agent API 客户端的请求与错误处理测试。",
+          "complexity": "moderate",
+          "tags": [
+            "test",
+            "api-handler",
+            "agent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:infrastructure",
+      "name": "基础设施与 CI/CD",
+      "description": "Docker/Compose 容器部署定义，以及 GitHub Actions 每日分析、发布与质量流水线。",
+      "count": 18,
+      "keyFiles": [
+        {
+          "id": "service:docker/docker-compose.yml",
+          "name": "docker-compose.yml",
+          "filePath": "docker/docker-compose.yml",
+          "summary": "Docker Compose 编排定义，提供 analyzer 定时分析与 server FastAPI 两种服务形态，共享构建与数据卷配置。",
+          "complexity": "moderate",
+          "tags": [
+            "orchestration",
+            "infrastructure",
+            "deployment"
+          ]
+        },
+        {
+          "id": "service:docker/docker-compose.yml:analyzer",
+          "name": "analyzer",
+          "filePath": "docker/docker-compose.yml",
+          "summary": "定时任务模式容器，默认运行 schedule 分析流水线。",
+          "complexity": "simple",
+          "tags": [
+            "orchestration",
+            "analyzer",
+            "schedule"
+          ]
+        },
+        {
+          "id": "service:docker/docker-compose.yml:server",
+          "name": "server",
+          "filePath": "docker/docker-compose.yml",
+          "summary": "FastAPI 服务容器，以 --serve-only 暴露 API 端口。",
+          "complexity": "simple",
+          "tags": [
+            "orchestration",
+            "api",
+            "server"
+          ]
+        },
+        {
+          "id": "service:docker/Dockerfile:python",
+          "name": "python",
+          "filePath": "docker/Dockerfile",
+          "summary": "运行阶段，安装系统依赖与 Python 包，复制应用代码并以 entrypoint 启动。",
+          "complexity": "moderate",
+          "tags": [
+            "containerization",
+            "backend",
+            "runtime"
+          ]
+        },
+        {
+          "id": "pipeline:.github/workflows/stale.yml",
+          "name": "stale.yml",
+          "filePath": ".github/workflows/stale.yml",
+          "summary": "定时清理过期 Issue/PR 的 Stale 维护工作流。",
+          "complexity": "moderate",
+          "tags": [
+            "ci-cd",
+            "maintenance",
+            "automation"
+          ]
+        },
+        {
+          "id": "file:docker/entrypoint.sh",
+          "name": "entrypoint.sh",
+          "filePath": "docker/entrypoint.sh",
+          "summary": "Docker 容器入口脚本：修复数据目录权限后以应用用户启动服务。",
+          "complexity": "moderate",
+          "tags": [
+            "script",
+            "docker",
+            "entrypoint",
+            "infrastructure"
+          ]
+        },
+        {
+          "id": "pipeline:.github/workflows/00-daily-analysis.yml",
+          "name": "00-daily-analysis.yml",
+          "filePath": ".github/workflows/00-daily-analysis.yml",
+          "summary": "每日股票分析 GitHub Actions 工作流，工作日定时或手动触发完整/大盘/个股分析任务。",
+          "complexity": "complex",
+          "tags": [
+            "ci-cd",
+            "schedule",
+            "analysis"
+          ]
+        },
+        {
+          "id": "pipeline:.github/workflows/ci.yml",
+          "name": "ci.yml",
+          "filePath": ".github/workflows/ci.yml",
+          "summary": "PR 主 CI 流水线，按路径变更门禁后端测试、Docker 构建、桌面打包与前端检查。",
+          "complexity": "complex",
+          "tags": [
+            "ci-cd",
+            "testing",
+            "gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:config",
+      "name": "配置层",
+      "description": "Python/前端工程配置、环境变量示例、仓库治理与 Understand-Anything 分析配置。",
+      "count": 19,
+      "keyFiles": [
+        {
+          "id": "file:apps/dsa-web/vite.config.ts",
+          "name": "vite.config.ts",
+          "filePath": "apps/dsa-web/vite.config.ts",
+          "summary": "Vite 主构建配置：别名、代理、代码分割、修订指纹与元数据插件。",
+          "complexity": "complex",
+          "tags": [
+            "configuration",
+            "vite",
+            "build-system",
+            "entry-point",
+            "tested"
+          ]
+        },
+        {
+          "id": "config:.env.example",
+          "name": ".env.example",
+          "filePath": ".env.example",
+          "summary": "环境变量配置模板，覆盖自选股、数据源、LLM、通知、选股与运行时开关等完整运行参数。",
+          "complexity": "complex",
+          "tags": [
+            "configuration",
+            "environment",
+            "security"
+          ]
+        },
+        {
+          "id": "config:.github/FUNDING.yml",
+          "name": "FUNDING.yml",
+          "filePath": ".github/FUNDING.yml",
+          "summary": "GitHub Sponsors 赞助入口配置，指向项目 README 中的赞助说明链接。",
+          "complexity": "simple",
+          "tags": [
+            "configuration",
+            "funding",
+            "github"
+          ]
+        },
+        {
+          "id": "config:.github/ci-test-durations.json",
+          "name": "ci-test-durations.json",
+          "filePath": ".github/ci-test-durations.json",
+          "summary": "CI 测试耗时基线数据，记录各测试文件历史运行时长以支撑分片与调度优化。",
+          "complexity": "complex",
+          "tags": [
+            "configuration",
+            "ci-cd",
+            "testing"
+          ]
+        },
+        {
+          "id": "config:apps/dsa-web/public/stocks.index.json",
+          "name": "stocks.index.json",
+          "filePath": "apps/dsa-web/public/stocks.index.json",
+          "summary": "前端静态股票指数数据文件，为选股/搜索提供本地股票代码与名称索引。",
+          "complexity": "complex",
+          "tags": [
+            "configuration",
+            "stock-index",
+            "static-data",
+            "frontend"
+          ]
+        },
+        {
+          "id": "file:apps/dsa-web/tailwind.config.js",
+          "name": "tailwind.config.js",
+          "filePath": "apps/dsa-web/tailwind.config.js",
+          "summary": "Tailwind CSS 配置：扩展设计令牌、内容扫描路径与插件。",
+          "complexity": "moderate",
+          "tags": [
+            "configuration",
+            "tailwind",
+            "build-system",
+            "styling"
+          ]
+        },
+        {
+          "id": "config:apps/dsa-web/package.json",
+          "name": "package.json",
+          "filePath": "apps/dsa-web/package.json",
+          "summary": "Web 前端包配置，定义 Vite/React 脚本与 axios、recharts、zustand 等运行依赖。",
+          "complexity": "moderate",
+          "tags": [
+            "configuration",
+            "frontend",
+            "build-system"
+          ]
+        },
+        {
+          "id": "config:apps/dsa-web/tsconfig.app.json",
+          "name": "tsconfig.app.json",
+          "filePath": "apps/dsa-web/tsconfig.app.json",
+          "summary": "应用源码 TypeScript 配置，启用 bundler 解析、严格检查与 React JSX。",
+          "complexity": "simple",
+          "tags": [
+            "configuration",
+            "typescript",
+            "frontend"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "文档层",
+      "description": "项目说明、协作指南、GitHub 模板与 Claude skills 等面向开发者与运维的文档。",
+      "count": 20,
+      "keyFiles": [
+        {
+          "id": "document:README.md",
+          "name": "README.md",
+          "filePath": "README.md",
+          "summary": "项目首页文档，介绍多市场自选股 AI 分析能力、快速开始与主要入口。",
+          "complexity": "complex",
+          "tags": [
+            "documentation",
+            "entry-point",
+            "overview"
+          ]
+        },
+        {
+          "id": "document:SKILL.md",
+          "name": "SKILL.md",
+          "filePath": "SKILL.md",
+          "summary": "股票分析器技能说明，文档化 AnalysisResult 结构与单股/多股/大盘复盘调用方式。",
+          "complexity": "moderate",
+          "tags": [
+            "documentation",
+            "api-schema",
+            "analyzer"
+          ]
+        },
+        {
+          "id": "config:.github/ISSUE_TEMPLATE/config.yml",
+          "name": "config.yml",
+          "filePath": ".github/ISSUE_TEMPLATE/config.yml",
+          "summary": "Issue 模板入口配置，允许空白 Issue 并提供 Discussions、中文 README 与英文文档索引联系链接。",
+          "complexity": "simple",
+          "tags": [
+            "configuration",
+            "github",
+            "issue-template"
+          ]
+        },
+        {
+          "id": "document:AGENTS.md",
+          "name": "AGENTS.md",
+          "filePath": "AGENTS.md",
+          "summary": "仓库 AI/贡献者协作硬规则，约定目录边界、提交规范、文档同步与质量底线。",
+          "complexity": "complex",
+          "tags": [
+            "documentation",
+            "governance",
+            "development"
+          ]
+        },
+        {
+          "id": "document:CLAUDE.md",
+          "name": "CLAUDE.md",
+          "filePath": "CLAUDE.md",
+          "summary": "Claude 协作入口文档，内容仅指向 AGENTS.md 作为权威规则源。",
+          "complexity": "simple",
+          "tags": [
+            "documentation",
+            "entry-point",
+            "ai-collaboration"
+          ]
+        },
+        {
+          "id": "document:.claude/skills/README.md",
+          "name": "README.md",
+          "filePath": ".claude/skills/README.md",
+          "summary": "仓库级 Claude Skills 目录说明，声明规则真源为 AGENTS.md 并约束同步方式。",
+          "complexity": "simple",
+          "tags": [
+            "documentation",
+            "skill",
+            "entry-point"
+          ]
+        },
+        {
+          "id": "document:requirements.txt",
+          "name": "requirements.txt",
+          "filePath": "requirements.txt",
+          "summary": "Python 依赖清单，按优先级列出数据源、ORM、通知与桌面相关包及平台条件约束。",
+          "complexity": "moderate",
+          "tags": [
+            "documentation",
+            "dependencies",
+            "python"
+          ]
+        },
+        {
+          "id": "document:.github/PULL_REQUEST_TEMPLATE.md",
+          "name": "PULL_REQUEST_TEMPLATE.md",
+          "filePath": ".github/PULL_REQUEST_TEMPLATE.md",
+          "summary": "PR 提交流程模板，要求填写类型、问题背景、变更范围、验证命令、兼容性与回滚计划。",
+          "complexity": "moderate",
+          "tags": [
+            "documentation",
+            "pull-request",
+            "governance"
+          ]
+        }
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "项目概览",
+      "description": "从 README.md 开始了解本项目：这是一套基于 AI 大模型的多市场自选股智能分析系统，支持每日自动分析，并通过企业微信、飞书、Telegram 等渠道推送决策仪表盘。文档给出了能力边界、快速开始方式以及 main.py / server.py / webui.py 等主要入口，为后续顺着数据流与调用链阅读代码提供路线图。",
+      "files": [
+        {
+          "id": "document:README.md",
+          "name": "README.md",
+          "filePath": "README.md",
+          "summary": "项目首页文档，介绍多市场自选股 AI 分析能力、快速开始与主要入口。"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "应用启动入口",
+      "description": "承接 README 中的启动说明，这三个入口分别承担不同启动形态：main.py 组装后端应用与路由，server.py 以 HTTP/Uvicorn 拉起服务，webui.py 则配置环境与日志后启动 api.app。读完它们，你就知道进程从哪里起来、静态前端与 API 如何被挂到同一服务上。",
+      "files": [
+        {
+          "id": "file:main.py",
+          "name": "main.py",
+          "filePath": "main.py",
+          "summary": "后端应用主入口，组装 FastAPI 应用、路由与启动逻辑。"
+        },
+        {
+          "id": "file:server.py",
+          "name": "server.py",
+          "filePath": "server.py",
+          "summary": "HTTP 服务启动入口，拉起 FastAPI/Uvicorn Web 服务。"
+        },
+        {
+          "id": "file:webui.py",
+          "name": "webui.py",
+          "filePath": "webui.py",
+          "summary": "WebUI 启动脚本：配置环境与日志后以 uvicorn 启动 api.app。"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "title": "全局配置中心",
+      "description": "入口启动后首先依赖的是配置体系。src/config.py 解析环境变量并提供运行时 Config 单例（高扇入，被大量模块引用）；.env.example 则是完整参数清单，覆盖自选股、数据源、LLM、通知与选股开关。先弄清配置键的含义，后面读流水线与通知时才不会被魔法常量绊住。",
+      "files": [
+        {
+          "id": "file:src/config.py",
+          "name": "config.py",
+          "filePath": "src/config.py",
+          "summary": "全局配置中心：环境变量解析、LLM 通道与运行时 Config 单例。"
+        },
+        {
+          "id": "config:.env.example",
+          "name": ".env.example",
+          "filePath": ".env.example",
+          "summary": "环境变量配置模板，覆盖自选股、数据源、LLM、通知、选股与运行时开关等完整运行参数。"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "title": "FastAPI 应用骨架",
+      "description": "配置就绪后，真正的 HTTP 表面由 api/app.py 工厂创建：注册中间件、挂载路由、托管前端静态资源，并处理生命周期钩子。api/v1/router.py 再把各业务 endpoint 子路由汇总到 v1 命名空间。这一步把「进程入口」落到「可调用的 REST 边界」。",
+      "files": [
+        {
+          "id": "file:api/app.py",
+          "name": "app.py",
+          "filePath": "api/app.py",
+          "summary": "FastAPI 应用工厂：注册中间件、路由、前端静态资源与生命周期钩子。"
+        },
+        {
+          "id": "file:api/v1/router.py",
+          "name": "router.py",
+          "filePath": "api/v1/router.py",
+          "summary": "API v1 总路由注册，挂载各业务 endpoint 子路由。"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "title": "分析 REST 端点",
+      "description": "在 v1 路由之下，analysis.py 是面向「跑一次分析」的核心 HTTP 面：创建任务、查询状态，并支持流式返回结果。它把 Web/桌面/外部调用统一接到后端服务层，是连接前端仪表盘与后续流水线/Agent 的枢纽。",
+      "files": [
+        {
+          "id": "file:api/v1/endpoints/analysis.py",
+          "name": "analysis.py",
+          "filePath": "api/v1/endpoints/analysis.py",
+          "summary": "分析相关 REST 端点，处理分析任务创建、查询与流式结果。"
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "title": "多市场数据提供层",
+      "description": "分析请求最终要落到行情与基本面数据。data_provider/base.py 定义抓取与归一化的基类契约（高扇入），包入口 __init__.py 汇总 akshare、yfinance、tushare 等多市场 fetcher。理解「适配器 + 统一输出」模式后，就能明白系统如何在不改上层流水线的前提下切换数据源。",
+      "files": [
+        {
+          "id": "file:data_provider/base.py",
+          "name": "base.py",
+          "filePath": "data_provider/base.py",
+          "summary": "数据提供方基类与通用抓取/归一化核心逻辑。"
+        },
+        {
+          "id": "file:data_provider/__init__.py",
+          "name": "__init__.py",
+          "filePath": "data_provider/__init__.py",
+          "summary": "数据提供方包入口，汇总导出各行情/基本面 fetcher。"
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "title": "分析主流水线",
+      "description": "有了数据契约，src/core/pipeline.py（全库最高扇出之一）串联取数、Agent、护栏、信号落库与通知投递；src/analyzer.py 中的 GeminiAnalyzer 驱动多后端 LLM 生成、报告解析与决策稳定化。这一步是业务「主干道」：API 触发后真正干活的编排都在这里汇合。",
+      "files": [
+        {
+          "id": "file:src/core/pipeline.py",
+          "name": "pipeline.py",
+          "filePath": "src/core/pipeline.py",
+          "summary": "股票分析主流水线，串联取数、Agent、护栏、信号落库与通知投递。"
+        },
+        {
+          "id": "file:src/analyzer.py",
+          "name": "analyzer.py",
+          "filePath": "src/analyzer.py",
+          "summary": "核心 LLM 分析器：GeminiAnalyzer 驱动多后端生成、报告解析、决策稳定化与 AnalysisResult。"
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "title": "AI Agent 编排",
+      "description": "流水线中的智能部分由 Agent 子系统承担。orchestrator.py 分阶段调度多智能体与 skill 引擎；executor.py 运行单 Agent 的工具循环并持久化 provider trace；protocols.py 定义 Signal/Context/Opinion 等协议模型，保证各阶段交换的是结构化意见而非散乱文本。",
+      "files": [
+        {
+          "id": "file:src/agent/orchestrator.py",
+          "name": "orchestrator.py",
+          "filePath": "src/agent/orchestrator.py",
+          "summary": "多智能体编排核心：分阶段调度、skill 引擎、风险覆盖与聊天入口。"
+        },
+        {
+          "id": "file:src/agent/executor.py",
+          "name": "executor.py",
+          "filePath": "src/agent/executor.py",
+          "summary": "单 Agent 执行器：准备聊天上下文、运行工具循环、持久化 provider trace。"
+        },
+        {
+          "id": "file:src/agent/protocols.py",
+          "name": "protocols.py",
+          "filePath": "src/agent/protocols.py",
+          "summary": "Agent 协议数据模型：Signal/Context/Opinion/Conflict/StageResult 及信号规范化。"
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "title": "SQLite 持久化",
+      "description": "流水线产生的分析结果、运行记录与配置状态需要落库。src/storage.py 提供 SQLite 存储层与 ORM 模型，以及 DatabaseManager 统一访问入口（高扇入）。把它看作系统的「记忆」：历史查询、决策信号与前端仪表盘数据都从这里读回。",
+      "files": [
+        {
+          "id": "file:src/storage.py",
+          "name": "storage.py",
+          "filePath": "src/storage.py",
+          "summary": "SQLite 存储层与 ORM 模型，定义全库表结构与 DatabaseManager。"
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "title": "策略 YAML 体系",
+      "description": "Agent/分析器并不硬编码全部交易逻辑，而是加载策略目录中的 YAML skill。strategies/README.md 说明模板与自定义加载方式；bull_trend.yaml 是默认多头趋势策略，识别均线多头、趋势延续与回踩低吸。这一层让「换策略」变成改配置，而不是改 Python。",
+      "files": [
+        {
+          "id": "document:strategies/README.md",
+          "name": "README.md",
+          "filePath": "strategies/README.md",
+          "summary": "交易策略目录说明文档：介绍 YAML 策略（skill）编写模板、核心理念编号与自定义策略加载方式。"
+        },
+        {
+          "id": "config:strategies/bull_trend.yaml",
+          "name": "bull_trend.yaml",
+          "filePath": "strategies/bull_trend.yaml",
+          "summary": "默认多头趋势 策略 YAML（trend）：默认个股分析优先策略，识别多头排列、趋势延续与回踩低吸机会。"
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "title": "前端决策仪表盘",
+      "description": "用户可见的决策界面在 apps/dsa-web。App.tsx 组装认证与语言 Provider、懒加载路由；HomePage.tsx 整合自选股工作区与分析入口（高扇出页面）；api/index.ts 提供带鉴权的 axios 客户端。结合前面的 analysis 端点与 storage，前端负责把结构化报告渲染成可操作的仪表盘。",
+      "files": [
+        {
+          "id": "file:apps/dsa-web/src/App.tsx",
+          "name": "App.tsx",
+          "filePath": "apps/dsa-web/src/App.tsx",
+          "summary": "前端应用根组件：组合 Auth/UiLanguage Provider、懒加载路由与登录重定向逻辑。"
+        },
+        {
+          "id": "file:apps/dsa-web/src/pages/HomePage.tsx",
+          "name": "HomePage.tsx",
+          "filePath": "apps/dsa-web/src/pages/HomePage.tsx",
+          "summary": "应用首页，整合自选股工作区、任务面板与分析入口。"
+        },
+        {
+          "id": "file:apps/dsa-web/src/api/index.ts",
+          "name": "index.ts",
+          "filePath": "apps/dsa-web/src/api/index.ts",
+          "summary": "axios 实例与请求/响应拦截器入口，附加认证头并挂载 parseApiError 解析。"
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "title": "Bot 消息层",
+      "description": "除了 Web UI，系统还通过机器人接收命令。bot/handler.py 是消息处理入口，衔接各平台适配层与命令分发；bot/models.py 定义与平台无关的命令上下文与回复结构（高扇入）。这样企业微信/飞书/Telegram 等通道可以共用同一套 analyze/ask 命令语义。",
+      "files": [
+        {
+          "id": "file:bot/handler.py",
+          "name": "handler.py",
+          "filePath": "bot/handler.py",
+          "summary": "Bot 消息处理入口，衔接平台适配层与命令分发流程。"
+        },
+        {
+          "id": "file:bot/models.py",
+          "name": "models.py",
+          "filePath": "bot/models.py",
+          "summary": "Bot 领域模型，定义命令上下文、回复消息与平台无关数据结构。"
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "title": "多通道通知投递",
+      "description": "分析完成后需要把结论推出去。notification.py 是编排中枢，负责路由、噪声抑制与报告分片；notification_routing.py 按严重级别映射目标通道；notification_sender 包聚合飞书、Telegram 等 Sender。结合流水线末尾的投递步骤，形成「分析结束 → 仪表盘/卡片推送」的闭环。",
+      "files": [
+        {
+          "id": "file:src/notification.py",
+          "name": "notification.py",
+          "filePath": "src/notification.py",
+          "summary": "通知编排中枢，路由多通道发送、噪声抑制与报告分片投递。"
+        },
+        {
+          "id": "file:src/notification_routing.py",
+          "name": "notification_routing.py",
+          "filePath": "src/notification_routing.py",
+          "summary": "通知路由配置解析，按严重级别映射到目标通道列表。"
+        },
+        {
+          "id": "file:src/notification_sender/__init__.py",
+          "name": "__init__.py",
+          "filePath": "src/notification_sender/__init__.py",
+          "summary": "通知发送器包入口，聚合各渠道 Sender 导出。"
+        },
+        {
+          "id": "file:src/notification_sender/feishu_sender.py",
+          "name": "feishu_sender.py",
+          "filePath": "src/notification_sender/feishu_sender.py",
+          "summary": "飞书通知发送器，支持应用机器人与静态 webhook、卡片拼装、分片与文件发送。"
+        },
+        {
+          "id": "file:src/notification_sender/telegram_sender.py",
+          "name": "telegram_sender.py",
+          "filePath": "src/notification_sender/telegram_sender.py",
+          "summary": "Telegram Bot 通知发送器，含 Markdown 转换、纯文本回退、分片与图片发送。"
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "title": "容器与每日流水线",
+      "description": "最后看部署与自动化：docker/Dockerfile 用多阶段构建打包前端静态资源并运行 Python 后端；docker-compose.yml 提供 analyzer 定时分析与 server API 两种服务形态；GitHub Actions 的 00-daily-analysis.yml 在工作日定时或手动触发完整/大盘/个股分析。至此，从本地开发到每日无人值守推送的路径就完整了。",
+      "files": [
+        {
+          "id": "service:docker/Dockerfile",
+          "name": "Dockerfile",
+          "filePath": "docker/Dockerfile",
+          "summary": "多阶段 Docker 构建：Node 打包前端静态资源，Python 运行后端并内置健康检查与非 root 用户。"
+        },
+        {
+          "id": "service:docker/docker-compose.yml",
+          "name": "docker-compose.yml",
+          "filePath": "docker/docker-compose.yml",
+          "summary": "Docker Compose 编排定义，提供 analyzer 定时分析与 server FastAPI 两种服务形态，共享构建与数据卷配置。"
+        },
+        {
+          "id": "pipeline:.github/workflows/00-daily-analysis.yml",
+          "name": "00-daily-analysis.yml",
+          "filePath": ".github/workflows/00-daily-analysis.yml",
+          "summary": "每日股票分析 GitHub Actions 工作流，工作日定时或手动触发完整/大盘/个股分析任务。"
+        }
+      ]
+    }
+  ],
+  "hotspots": [
+    {
+      "name": "base_agent.py",
+      "filePath": "src/agent/agents/base_agent.py",
+      "summary": "阶段 Agent 基类：构建 system/user 消息、注入缓存与记忆校准，并通过 runner 执行工具循环。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "factory",
+        "data-model"
+      ]
+    },
+    {
+      "name": "aggregator.py",
+      "filePath": "src/agent/skills/aggregator.py",
+      "summary": "Skill 意见聚合器：加权共识计算并调用 StrategySynthesizer 合成策略结果。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "factory"
+      ]
+    },
+    {
+      "name": "base.py",
+      "filePath": "src/agent/skills/base.py",
+      "summary": "Skill 定义与 SkillManager：从 YAML/Markdown 加载内置与自定义技能目录。",
+      "complexity": "complex",
+      "tags": [
+        "data-model",
+        "factory",
+        "service"
+      ]
+    },
+    {
+      "name": "defaults.py",
+      "filePath": "src/agent/skills/defaults.py",
+      "summary": "默认 skill 策略与路由选择：按市场 regime 挑选激活/路由技能 ID。",
+      "complexity": "complex",
+      "tags": [
+        "utility",
+        "configuration",
+        "factory"
+      ]
+    },
+    {
+      "name": "deliberation.py",
+      "filePath": "src/agent/skills/deliberation.py",
+      "summary": "策略审议中介：规则/LLM/自评/多轮修订冲突意见并生成审议摘要。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "api-handler"
+      ]
+    },
+    {
+      "name": "engine.py",
+      "filePath": "src/agent/skills/engine.py",
+      "summary": "策略引擎：证据分区、聚合共识与无共识存根构建。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "factory"
+      ]
+    },
+    {
+      "name": "decision_agent.py",
+      "filePath": "src/agent/agents/decision_agent.py",
+      "summary": "决策阶段 Agent，综合前序意见生成最终买卖建议，并按报告语言本地化输出。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "api-handler"
+      ]
+    },
+    {
+      "name": "chat_context.py",
+      "filePath": "src/agent/chat_context.py",
+      "summary": "聊天上下文压缩与可见历史构建：摘要生成、token 估算、trace 元数据恢复。",
+      "complexity": "complex",
+      "tags": [
+        "utility",
+        "serialization",
+        "service"
+      ]
+    },
+    {
+      "name": "codex_agent_backend.py",
+      "filePath": "src/agent/codex_agent_backend.py",
+      "summary": "Codex App Server 后端实现，通过传输层与工具子进程完成隔离执行的 Agent 运行。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "api-handler"
+      ]
+    },
+    {
+      "name": "codex_app_server_transport.py",
+      "filePath": "src/agent/codex_app_server_transport.py",
+      "summary": "Codex App Server JSON-RPC 传输层：进程生命周期、turn 执行、工具回调与命令加固。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "middleware"
+      ]
+    },
+    {
+      "name": "codex_tool_process.py",
+      "filePath": "src/agent/codex_tool_process.py",
+      "summary": "Codex 工具子进程协议：帧编解码、上下文传递与受控工具执行。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "serialization"
+      ]
+    },
+    {
+      "name": "executor.py",
+      "filePath": "src/agent/executor.py",
+      "summary": "单 Agent 执行器：准备聊天上下文、运行工具循环、持久化 provider trace。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "entry-point",
+        "api-handler"
+      ]
+    },
+    {
+      "name": "final_explanation.py",
+      "filePath": "src/agent/final_explanation.py",
+      "summary": "构建流水线最终解释：动作调整、数据质量、风险控制与基础分歧说明。",
+      "complexity": "complex",
+      "tags": [
+        "utility",
+        "serialization",
+        "service"
+      ]
+    },
+    {
+      "name": "llm_adapter.py",
+      "filePath": "src/agent/llm_adapter.py",
+      "summary": "LLM 工具调用适配器：LiteLLM 多模型回退、thinking 参数、usage 与 trace 提取。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "middleware",
+        "api-handler"
+      ]
+    },
+    {
+      "name": "memory.py",
+      "filePath": "src/agent/memory.py",
+      "summary": "Agent 记忆与置信度校准：历史分析、决策信号复盘与 skill 权重统计。",
+      "complexity": "complex",
+      "tags": [
+        "data-model",
+        "service",
+        "singleton"
+      ]
+    },
+    {
+      "name": "orchestrator.py",
+      "filePath": "src/agent/orchestrator.py",
+      "summary": "多智能体编排核心：分阶段调度、skill 引擎、风险覆盖与聊天入口。",
+      "complexity": "complex",
+      "tags": [
+        "entry-point",
+        "service",
+        "api-handler"
+      ]
+    },
+    {
+      "name": "protocols.py",
+      "filePath": "src/agent/protocols.py",
+      "summary": "Agent 协议数据模型：Signal/Context/Opinion/Conflict/StageResult 及信号规范化。",
+      "complexity": "complex",
+      "tags": [
+        "type-definition",
+        "data-model",
+        "validation"
+      ]
+    },
+    {
+      "name": "provider_trace.py",
+      "filePath": "src/agent/provider_trace.py",
+      "summary": "Provider 调用轨迹提取、脱敏与持久化，支撑多轮对话中的模型身份匹配。",
+      "complexity": "complex",
+      "tags": [
+        "utility",
+        "serialization",
+        "service"
+      ]
+    },
+    {
+      "name": "research.py",
+      "filePath": "src/agent/research.py",
+      "summary": "研究型 Agent：查询拆解、子问题工具调研与报告综合合成。",
+      "complexity": "complex",
+      "tags": [
+        "service",
+        "api-handler"
+      ]
+    },
+    {
+      "name": "risk_override.py",
+      "filePath": "src/agent/risk_override.py",
+      "summary": "风险覆盖计划与应用：信号降级、触发分类与状态转移校验。",
+      "complexity": "complex",
+      "tags": [
+        "validation",
+        "service",
+        "data-model"
+      ]
+    }
+  ],
+  "topTags": [
+    [
+      "tested",
+      115
+    ],
+    [
+      "test",
+      114
+    ],
+    [
+      "service",
+      112
+    ],
+    [
+      "component",
+      112
+    ],
+    [
+      "utility",
+      82
+    ],
+    [
+      "api-handler",
+      75
+    ],
+    [
+      "entry-point",
+      59
+    ],
+    [
+      "configuration",
+      51
+    ],
+    [
+      "screening",
+      40
+    ],
+    [
+      "report",
+      38
+    ],
+    [
+      "barrel",
+      37
+    ],
+    [
+      "ui",
+      34
+    ],
+    [
+      "settings",
+      29
+    ],
+    [
+      "validation",
+      28
+    ],
+    [
+      "agent",
+      28
+    ],
+    [
+      "notification",
+      25
+    ],
+    [
+      "data-provider",
+      24
+    ],
+    [
+      "llm",
+      22
+    ],
+    [
+      "page",
+      22
+    ],
+    [
+      "bot",
+      22
+    ],
+    [
+      "strategy",
+      21
+    ],
+    [
+      "documentation",
+      21
+    ],
+    [
+      "schema",
+      21
+    ],
+    [
+      "type-definition",
+      20
+    ],
+    [
+      "decision-signals",
+      20
+    ]
+  ],
+  "stats": {
+    "totalFileNodes": 736,
+    "totalNodes": 4692,
+    "totalEdges": 11226
+  }
+}

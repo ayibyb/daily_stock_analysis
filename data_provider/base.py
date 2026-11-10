@@ -641,6 +641,7 @@ class DataFetcherManager:
         "MiaoxiangFetcher": set(),
         "PytdxFetcher": {"cn"},
         "BaostockFetcher": {"cn"},
+        "QmtFetcher": {"cn"},
         "YfinanceFetcher": {"cn", "hk", "us", "jp", "kr", "tw"},
         "LongbridgeFetcher": {"hk", "us"},
         "FutuFetcher": {"hk"},
@@ -1815,6 +1816,7 @@ class DataFetcherManager:
         from .yfinance_fetcher import YfinanceFetcher
         from .longbridge_fetcher import LongbridgeFetcher
         from .futu_fetcher import FutuFetcher
+        from .qmt_fetcher import QmtFetcher
         config = get_config()
         # 创建所有数据源实例（优先级在各 Fetcher 的 __init__ 中确定）
         efinance = EfinanceFetcher()
@@ -1870,6 +1872,11 @@ class DataFetcherManager:
             optional_fetchers.append(FutuFetcher())  # 富途（港股，依赖 OpenD）
         else:
             logger.debug("[数据源初始化] 跳过未配置的 FutuFetcher")
+
+        if QmtFetcher.has_configured_endpoint():
+            optional_fetchers.append(QmtFetcher())  # 迅投 QMT（A 股日线，MiniQMT 或 HTTP）
+        else:
+            logger.debug("[数据源初始化] 跳过未配置的 QmtFetcher")
 
         finnhub_api_key = (getattr(config, "finnhub_api_key", None) or "").strip()
         if finnhub_api_key:

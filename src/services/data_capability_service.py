@@ -142,6 +142,14 @@ _PROVIDER_DEFINITIONS: Sequence[_ProviderDefinition] = (
         },
     ),
     _ProviderDefinition(
+        name="qmt",
+        label="QMT",
+        fetcher_name="QmtFetcher",
+        dataset_markets={
+            "kline.daily": ("cn",),
+        },
+    ),
+    _ProviderDefinition(
         name="finnhub",
         label="Finnhub",
         fetcher_name="FinnhubFetcher",
@@ -359,6 +367,19 @@ class DataCapabilityService:
             return _truthy(getattr(self.config, "tickflow_api_key", None))
         if name == "futu":
             return _truthy(getattr(self.config, "futu_opend_host", None))
+        if name == "qmt":
+            if bool(getattr(self.config, "qmt_enabled", False)):
+                return True
+            if _truthy(getattr(self.config, "qmt_base_url", None)):
+                return True
+            if _truthy(getattr(self.config, "qmt_mode", None)):
+                return True
+            try:
+                from data_provider.qmt_fetcher import QmtFetcher
+
+                return QmtFetcher.has_configured_endpoint()
+            except Exception:
+                return False
         if name == "longbridge":
             app_key = getattr(self.config, "longbridge_app_key", None)
             app_secret = getattr(self.config, "longbridge_app_secret", None)
@@ -379,6 +400,9 @@ class DataCapabilityService:
             return value
         if definition.name == "tickflow":
             priority = getattr(self.config, "tickflow_priority", None)
+            return priority if isinstance(priority, int) else None
+        if definition.name == "qmt":
+            priority = getattr(self.config, "qmt_priority", None)
             return priority if isinstance(priority, int) else None
         return None
 

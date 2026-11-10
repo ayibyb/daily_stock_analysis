@@ -1,0 +1,81 @@
+# .understandignore — patterns for files/dirs to exclude from analysis
+# Syntax: same as .gitignore (globs, # comments, ! negation, trailing / for dirs)
+# Lines below are suggestions — uncomment to activate.
+# Use ! prefix to force-include something excluded by defaults.
+#
+# Built-in defaults (always excluded unless negated):
+#   node_modules/, .git/, dist/, build/, obj/, *.lock, *.min.js, etc.
+#
+# --- From .gitignore (uncomment to exclude) ---
+
+# .env
+# .env.*
+# *.env
+# *.env.local
+# .env.*.local
+# /test_*.py
+# /test.sh
+# /.codex
+# /.tmp
+# /review.md
+# /litellm_config.yaml
+# /litellm_config.*.yaml
+# *.py[cod]
+# *$py.class
+# *.so
+# .Python
+# develop-eggs/
+# downloads/
+# eggs/
+# .eggs/
+# lib/
+# lib64/
+# parts/
+# sdist/
+# var/
+# wheels/
+# *.egg-info/
+# .installed.cfg
+# *.egg
+# ENV/
+# env/
+# *.swp
+# *.swo
+# *~
+# .cursorrules
+# /data/
+# /.llm_usage_hmac_secret
+# **/.llm_usage_hmac_secret
+# logs/
+# reports/
+# *.db
+# *.sqlite
+# *.sqlite3
+# .DS_Store
+# Thumbs.db
+# .pytest_cache/
+# .coverage
+# htmlcov/
+# local/
+# run.sh
+# verify_*.py
+# .claude/*
+# !.claude/skills/
+# !.claude/skills/**
+# static/
+# /apps/dsa-desktop/dist/
+# /apps/dsa-desktop/node_modules/
+# /node_modules/
+# docs/specs/
+
+# --- Detected directories (uncomment to exclude) ---
+
+tests/
+docs/
+scripts/
+
+# --- Test file patterns (uncomment to exclude) ---
+
+# *.test.*
+# *.spec.*
+# *.snap
