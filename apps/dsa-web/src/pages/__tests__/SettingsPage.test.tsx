@@ -2,9 +2,12 @@ import type React from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, Outlet } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resolveWebBuildInfo } from '../../utils/constants';
+import { formatWebBuildTime, resolveWebBuildInfo } from '../../utils/constants';
+import { UiLanguageProvider } from '../../contexts/UiLanguageContext';
+import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
 import { resetSharedDesktopUpdateState } from '../../desktop/updateStore';
 import type { SetupStatusResponse } from '../../types/systemConfig';
+import { createParsedApiError, type ParsedApiError } from '../../api/error';
 import SettingsPage from '../SettingsPage';
 import { DesktopUpdateIndicator } from '../../components/layout/DesktopUpdateIndicator';
 
@@ -157,10 +160,19 @@ vi.mock('../../components/settings', async () => {
   return ({
   AuthSettingsCard: () => <div>认证与登录保护</div>,
   ChangePasswordCard: () => <div>修改密码</div>,
-  IntelligentImport: ({ onMerged }: { onMerged: (value: string) => void }) => (
-    <button type="button" onClick={() => onMerged('SZ000001,SZ000002')}>
-      merge stock list
-    </button>
+  IntelligentImport: ({
+    onMerged,
+  }: {
+    onMerged: (value: string, options?: { committed?: boolean }) => void;
+  }) => (
+    <div>
+      <button type="button" onClick={() => onMerged('SZ000001,SZ000002')}>
+        merge stock list
+      </button>
+      <button type="button" onClick={() => onMerged('SZ000001,SZ000002', { committed: false })}>
+        merge stock list conflict
+      </button>
+    </div>
   ),
   LLMChannelEditor: ({
     items,
@@ -211,20 +223,15 @@ vi.mock('../../components/settings', async () => {
   AgentBackendStatusPanel: ({
     items,
     selectedBackend,
-    agentArch,
-    onUseSingleAgent,
   }: {
     items: Array<{ key: string; value: string }>;
     selectedBackend: string;
-    agentArch: string;
-    onUseSingleAgent: () => void;
   }) => (
     <div data-testid="agent-backend-status-panel-mock">
       <span data-testid="agent-backend-status-items">
         {items.map((item) => `${item.key}=${item.value}`).join('|')}
       </span>
-      <span>{selectedBackend}:{agentArch}</span>
-      <button type="button" onClick={onUseSingleAgent}>切换为单 Agent</button>
+      <span>{selectedBackend}</span>
     </div>
   ),
   NotificationTestPanel: ({ items }: { items: Array<{ key: string; value: string }> }) => (
@@ -293,6 +300,7 @@ vi.mock('../../components/settings', async () => {
       data-issues={issues.map((issue) => issue.code).join(',')}
     >
       <div>{item.key}</div>
+      <textarea id={`setting-${item.key}`} readOnly />
       {item.schema?.description ? <p>{item.schema.description}</p> : null}
       {item.schema?.options?.map((option) => {
         const label = typeof option === 'string' ? option : option.label;
@@ -369,9 +377,9 @@ type ConfigState = {
   clearToast: typeof clearToast;
   isLoading: boolean;
   isSaving: boolean;
-  loadError: null;
-  saveError: null;
-  retryAction: null;
+  loadError: ParsedApiError | null;
+  saveError: ParsedApiError | null;
+  retryAction: 'load' | 'save' | null;
   load: typeof load;
   retry: ReturnType<typeof vi.fn>;
   save: typeof save;
@@ -694,10 +702,15 @@ describe('SettingsPage', () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(mockedAnchorClick);
+    // jsdom does not implement `scrollIntoView` (scrolls would throw); stub it up front
+    // for every test, and let the scroll assertions read this shared stub.
+    HTMLElement.prototype.scrollIntoView = vi.fn();
     resetSharedDesktopUpdateState();
   });
 
   afterEach(() => {
+    window.localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
+    document.documentElement.lang = '';
     resetSharedDesktopUpdateState();
   });
 
@@ -729,9 +742,21 @@ describe('SettingsPage', () => {
     expect(setActiveCategory).toHaveBeenNthCalledWith(3, 'notification');
   });
 
+  it('scrolls to and focuses the stock list field when the setup guide watchlist action is used', async () => {
+    const scrollIntoView = HTMLElement.prototype.scrollIntoView;
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({ activeCategory: 'base' }));
+
+    renderSettingsPage();
+
+    expect(await screen.findByTestId('first-run-setup-card')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '维护自选股' }));
+
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(document.activeElement).toBe(document.getElementById('setting-STOCK_LIST'));
+  });
+
   it('applies category from the search string and scrolls to desktop version info', async () => {
-    const scrollIntoView = vi.fn();
-    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    const scrollIntoView = HTMLElement.prototype.scrollIntoView;
     (window as { dsaDesktop?: unknown }).dsaDesktop = {
       version: '3.12.0',
       getUpdateState: desktopGetUpdateState,
@@ -1156,7 +1181,7 @@ describe('SettingsPage', () => {
     expect(settingsPanelErrorBoundary).toHaveBeenCalledWith('Agent 设置');
   });
 
-  it('integrates one Agent backend selector and keeps Codex limits editable as unsaved draft actions', () => {
+  it('keeps retired settings visible for correction without an architecture workaround', () => {
     const configState = buildSystemConfigState();
     useSystemConfigMock.mockReturnValue(buildSystemConfigState({
       activeCategory: 'agent',
@@ -1186,14 +1211,13 @@ describe('SettingsPage', () => {
     expect(screen.getByTestId('settings-field-AGENT_MAX_STEPS')).toHaveAttribute('data-disabled', 'false');
     expect(screen.getByTestId('settings-field-AGENT_ARCH')).toHaveAttribute(
       'data-issues',
-      'unsupported_agent_arch',
+      '',
     );
     expect(screen.getByTestId('agent-backend-status-items')).toHaveTextContent(
       'AGENT_BACKEND=codex_app_server|AGENT_ARCH=multi',
     );
 
-    fireEvent.click(screen.getByRole('button', { name: '切换为单 Agent' }));
-    expect(setDraftValue).toHaveBeenCalledWith('AGENT_ARCH', 'single');
+    expect(screen.queryByRole('button', { name: '切换为单 Agent' })).not.toBeInTheDocument();
     expect(save).not.toHaveBeenCalled();
   });
 
@@ -2069,7 +2093,7 @@ describe('SettingsPage', () => {
     expect(saveButton).toBeDisabled();
 
     const enabledCheckbox = await screen.findByTestId('scheduler-enabled-checkbox');
-    expect(enabledCheckbox).toBeChecked();
+    await waitFor(() => expect(enabledCheckbox).toBeChecked());
     fireEvent.click(enabledCheckbox);
 
     await waitFor(() => expect(enabledCheckbox).not.toBeChecked());
@@ -2078,6 +2102,68 @@ describe('SettingsPage', () => {
 
     fireEvent.click(saveButton);
     await waitFor(() => expect(save).toHaveBeenCalledWith([{ key: 'SCHEDULE_ENABLED', value: 'false' }]));
+  });
+
+  it('retries saving through handleSaveConfig so post-save scheduler refresh still runs (OR-COR-ae91fe03 / OR-COR-bc2ab843)', async () => {
+    const baseState = buildSystemConfigState();
+    const retry = vi.fn().mockResolvedValue(true);
+    save.mockResolvedValue({ success: true });
+    getSchedulerStatus.mockResolvedValue({
+      enabled: true,
+      running: false,
+      scheduleTimes: ['18:00'],
+      nextRunAt: '2026-06-21T18:00:00+08:00',
+      lastRunAt: null,
+      lastSuccessAt: null,
+      lastError: null,
+    });
+
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
+      activeCategory: 'system',
+      hasDirty: true,
+      dirtyCount: 1,
+      saveError: createParsedApiError({
+        title: '保存失败',
+        message: '请求超时，请重试',
+      }),
+      retryAction: 'save',
+      retry,
+      getChangedItems: () => [{ key: 'SCHEDULE_ENABLED', value: 'false' }],
+      itemsByCategory: {
+        ...baseState.itemsByCategory,
+        system: [
+          ...baseState.itemsByCategory.system,
+          {
+            key: 'SCHEDULE_ENABLED',
+            value: 'true',
+            rawValueExists: true,
+            isMasked: false,
+            schema: {
+              key: 'SCHEDULE_ENABLED',
+              category: 'system',
+              dataType: 'boolean',
+              uiControl: 'switch',
+              isSensitive: false,
+              isRequired: false,
+              isEditable: true,
+              options: [],
+              validation: {},
+              displayOrder: 8,
+            },
+          },
+        ],
+      },
+    }));
+
+    renderSettingsPage();
+
+    await waitFor(() => expect(getSchedulerStatus).toHaveBeenCalledTimes(1));
+    const retryButton = await screen.findByRole('button', { name: '重试保存' });
+    fireEvent.click(retryButton);
+
+    await waitFor(() => expect(save).toHaveBeenCalledWith([{ key: 'SCHEDULE_ENABLED', value: 'false' }]));
+    await waitFor(() => expect(getSchedulerStatus).toHaveBeenCalledTimes(2));
+    expect(retry).not.toHaveBeenCalled();
   });
 
   it('resets a scheduler-only override and lets navigation proceed', async () => {
@@ -2238,7 +2324,7 @@ describe('SettingsPage', () => {
     expect(saveButton).toBeDisabled();
 
     const enabledCheckbox = await screen.findByTestId('scheduler-enabled-checkbox');
-    expect(enabledCheckbox).not.toBeChecked();
+    await waitFor(() => expect(enabledCheckbox).not.toBeChecked());
     fireEvent.click(enabledCheckbox);
 
     await waitFor(() => expect(enabledCheckbox).toBeChecked());
@@ -2468,7 +2554,7 @@ describe('SettingsPage', () => {
           },
           {
             key: 'LLM_MY_PROXY_MODELS',
-            value: 'gpt-5.5',
+            value: 'gpt-6.1-sol',
             rawValueExists: true,
             isMasked: false,
             schema: {
@@ -3376,5 +3462,43 @@ describe('SettingsPage', () => {
       });
       expect(screen.queryByText('当前页面还有未保存的修改。刷新页面、关闭标签页或离开该页面会丢弃这些本地草稿。要继续吗？')).not.toBeInTheDocument();
     });
+  });
+
+  it('calls refreshAfterExternalSave without committed STOCK_LIST key on IntelligentImport conflict', async () => {
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({ activeCategory: 'base' }));
+    refreshAfterExternalSave.mockResolvedValueOnce(undefined);
+    renderSettingsPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'merge stock list conflict' }));
+    await waitFor(() => expect(refreshAfterExternalSave).toHaveBeenCalledWith([]));
+  });
+
+  it('formats and renders build time fallback in English when active language is en', async () => {
+    expect(formatWebBuildTime('未提供', 'en')).toBe('Not provided');
+    expect(formatWebBuildTime('未提供', 'zh')).toBe('未提供');
+    expect(formatWebBuildTime('2026-03-29T02:15:30.000Z', 'en')).toBe('2026-03-29T02:15:30.000Z');
+
+    window.localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
+    Object.assign(webBuildInfoMock, {
+      buildTime: '未提供',
+    });
+
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/settings',
+          element: (
+            <UiLanguageProvider>
+              <SettingsPage />
+            </UiLanguageProvider>
+          ),
+        },
+      ],
+      { initialEntries: ['/settings'] },
+    );
+    render(<RouterProvider router={router} />);
+
+    expect(await screen.findByText('Not provided')).toBeInTheDocument();
+    expect(screen.queryByText('未提供')).not.toBeInTheDocument();
   });
 });
